@@ -18,6 +18,7 @@ from pathlib import Path
 from typing import Annotated
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request
+from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, ConfigDict, StringConstraints, ValidationError
 
 LOG = logging.getLogger("retro_room")
@@ -295,6 +296,10 @@ def create_app(settings: Settings | None = None, mail_sender=smtp_send) -> FastA
                     return name
         raise HTTPException(401, "Valid room bearer token required",
                             headers={"WWW-Authenticate": "Bearer"})
+
+    @app.get("/", response_class=HTMLResponse)
+    def chat_ui():
+        return Path(__file__).with_name("chat.html").read_text(encoding="utf-8")
 
     @app.get("/healthz")
     def health():
